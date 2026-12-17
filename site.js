@@ -112,6 +112,10 @@ const state = {
   devOutput: "xlsx",
   devSample: SAMPLES[0].id,
   omitFile: false,
+  datasetId: 1,
+  blobs: null,
+  downloadUrl: null,
+  jobId: null,
 };
 
 function clone(value) {
@@ -255,9 +259,12 @@ async function api(path, { method = "GET", json, form, auth = true, apiKey } = {
     throw error;
   }
   const type = response.headers.get("content-type") || "";
+  const disposition = response.headers.get("content-disposition") || "";
   let data = null;
   if (type.includes("json")) data = await response.json();
-  else if (type.startsWith("text/")) {
+  else if (response.ok && isAttachment(type, disposition)) {
+    data = { blob: await response.blob(), contentType: type || "application/octet-stream" };
+  } else if (type.startsWith("text/")) {
     const text = await response.text();
     if (text.trim().startsWith("<")) {
       const error = new Error("That service isn't available yet.");
@@ -266,8 +273,6 @@ async function api(path, { method = "GET", json, form, auth = true, apiKey } = {
       throw error;
     }
     data = { message: text };
-  } else if (response.ok && (type.includes("spreadsheet") || type.includes("csv") || type.includes("octet-stream"))) {
-    data = { blob: await response.blob(), contentType: type };
   } else {
     data = { message: await response.text() };
   }
@@ -279,6 +284,52 @@ async function api(path, { method = "GET", json, form, auth = true, apiKey } = {
     throw error;
   }
   return data;
+}
+
+function isAttachment(type, disposition) {
+  const value = String(type).toLowerCase();
+  if (value.includes("json")) return false;
+  if (/attachment/i.test(disposition) && !value.includes("json")) return true;
+  return value.includes("csv") || value.includes("spreadsheet") || value.includes("sheet") || value.includes("excel") || value.includes("octet-stream");
+}
+
+export function formatFromType(type = "") {
+  const value = String(type).toLowerCase();
+  if (value.includes("csv")) return "csv";
+  if (value.includes("json")) return "json";
+  if (value.includes("spreadsheet") || value.includes("sheet") || value.includes("excel")) return "xlsx";
+  return "";
+}
+
+export function interpretExtract(data) {
+  if (!data || typeof data !== "object") {
+    return { invoices: null, attachment: false, format: "", downloadUrl: null, jobId: null };
+  }
+  if (data.blob) {
+    return {
+      invoices: null,
+      attachment: true,
+      format: formatFromType(data.contentType),
+      downloadUrl: null,
+      jobId: null,
+    };
+  }
+  return {
+    invoices: normalizeInvoices(data),
+    attachment: false,
+    format: "",
+    downloadUrl: data.download_url || data.file_url || null,
+    jobId: data.job_id || data.jobId || null,
+  };
+}
+
+export function checkoutNoticeId(source) {
+  return source === "invoices" ? "order-status" : "pricing-status";
+}
+
+export function blobForDataset(blobs, datasetId, format) {
+  if (!blobs || blobs.datasetId !== datasetId) return null;
+  return blobs.files?.[format] || null;
 }
 
 function pick(obj, keys) {
@@ -326,6 +377,14 @@ function renderResults() {
   const body = document.getElementById("results-body");
   if (!body) return;
   body.replaceChildren();
+  if (!state.invoices.length) {
+    const tr = document.createElement("tr");
+    const td = document.createElement("td");
+    td.colSpan = 6;
+    td.textContent = "The spreadsheet is ready. Download it below.";
+    tr.appendChild(td);
+    body.appendChild(tr);
+  }
   state.invoices.forEach((invoice, index) => {
     const tr = document.createElement("tr");
     const cells = [
@@ -405,14 +464,87 @@ function selectCell(id, field) {
   renderResults();
 }
 
+function clearDownloads() {
+  state.datasetId += 1;
+  state.blobs = null;
+  state.downloadUrl = null;
+  state.jobId = null;
+}
+
+function rememberExtract(data, fallbackFormat) {
+  const parsed = interpretExtract(data);
+  if (parsed.attachment && data.blob) {
+    const format = parsed.format || fallbackFormat || "xlsx";
+    state.blobs = { datasetId: state.datasetId, files: { [format]: data.blob } };
+  }
+  state.downloadUrl = parsed.downloadUrl;
+  state.jobId = parsed.jobId;
+  return parsed;
+}
+
+function selectOutput(format) {
+  if (!format) return;
+  state.output = format;
+  document.querySelectorAll("#panel-try [data-output]").forEach((button) => {
+    button.setAttribute("aria-pressed", String(button.dataset.output === format));
+  });
+}
+
+function applyExtraction(data, { sampleMode, fallbackFormat }) {
+  const parsedFirst = interpretExtract(data);
+  if (!parsedFirst.invoices && !parsedFirst.attachment && !parsedFirst.downloadUrl && !parsedFirst.jobId) {
+    return { ok: false, rows: false };
+  }
+  clearDownloads();
+  const parsed = rememberExtract(data, fallbackFormat);
+  if (parsed.invoices) {
+    state.invoices = parsed.invoices;
+    state.sampleMode = sampleMode;
+    if (sampleMode) state.uploads = [];
+    state.selection = { id: parsed.invoices[0].id, field: "total" };
+    renderResults();
+    return { ok: true, rows: true };
+  }
+  if (parsed.attachment) {
+    state.sampleMode = sampleMode;
+    if (sampleMode) {
+      state.invoices = SAMPLES.map(clone);
+      state.uploads = [];
+      state.selection = { id: SAMPLES[0].id, field: "total" };
+    } else {
+      state.invoices = [];
+      state.selection = { id: "", field: "total" };
+      selectOutput(parsed.format || fallbackFormat || "xlsx");
+    }
+    renderResults();
+    return { ok: true, rows: false, attachment: true };
+  }
+  if (parsed.downloadUrl || parsed.jobId) {
+    state.sampleMode = sampleMode;
+    if (sampleMode) {
+      state.invoices = SAMPLES.map(clone);
+      state.uploads = [];
+      state.selection = { id: SAMPLES[0].id, field: "total" };
+    } else {
+      state.invoices = [];
+      state.selection = { id: "", field: "total" };
+    }
+    renderResults();
+    return { ok: true, rows: false };
+  }
+  return { ok: false, rows: false };
+}
+
 function showSample() {
+  clearDownloads();
   state.invoices = SAMPLES.map(clone);
   state.sampleMode = true;
   state.uploads = [];
   state.selection = { id: SAMPLES[0].id, field: "total" };
   const input = document.getElementById("upload-input");
   if (input) input.value = "";
-  document.getElementById("file-list").replaceChildren();
+  const list = document.getElementById("file-list");
+  if (list) list.replaceChildren();
   renderResults();
 }
 
@@ -437,8 +569,10 @@ async function loadSamples() {
     const data = await api("/v1/invoices/samples", { auth: false });
     const invoices = normalizeInvoices(data);
     if (!invoices) return;
+    clearDownloads();
     state.invoices = invoices;
     state.sampleMode = true;
+    state.uploads = [];
     state.selection = { id: invoices[0].id, field: "total" };
     renderResults();
     fillSampleSelect(invoices);
@@ -625,7 +759,7 @@ function renderQuotes() {
     button.className = "btn btn-ghost";
     button.textContent = "Choose";
     button.dataset.plan = plan.id;
-    button.addEventListener("click", () => startCheckout(plan.id));
+    button.addEventListener("click", () => startCheckout(plan.id, undefined, "pricing"));
     action.appendChild(button);
     tr.append(name, detail, total, action);
     body.appendChild(tr);
@@ -635,17 +769,27 @@ function renderQuotes() {
   });
 }
 
-async function startCheckout(plan, invoicesOverride) {
+function reportCheckout(source, message, kind) {
+  const view = source === "invoices" ? "#invoices" : "#pricing";
+  if (location.hash !== view) location.hash = view;
+  const active = checkoutNoticeId(source);
+  const other = active === "order-status" ? "pricing-status" : "order-status";
+  setStatus(other, "", "");
+  setStatus(active, message, kind);
+}
+
+async function startCheckout(plan, invoicesOverride, source) {
+  const origin = source || (location.hash === "#invoices" ? "invoices" : "pricing");
   const invoices = invoicesOverride == null
     ? normalizeCount(document.getElementById("invoice-count")?.value || "0")
     : normalizeCount(invoicesOverride);
   if (!token()) {
-    sessionStorage.setItem(CHECKOUT_KEY, JSON.stringify({ plan, invoices }));
+    sessionStorage.setItem(CHECKOUT_KEY, JSON.stringify({ plan, invoices, source: origin }));
     setStatus("auth-status", "Sign in to continue. We'll send you to checkout after that.", "ok");
     location.hash = "#signin";
     return;
   }
-  setStatus("pricing-status", "Starting checkout…", "");
+  reportCheckout(origin, "Starting checkout…", "");
   try {
     const data = await api("/v1/billing/checkout", { method: "POST", json: { plan, invoices } });
     const url = data.checkout_url || data.url || data.session?.url;
@@ -654,7 +798,7 @@ async function startCheckout(plan, invoicesOverride) {
     location.href = url;
   } catch (error) {
     const message = error.unreachable ? unreachableCopy("Checkout") : error.message;
-    setStatus("pricing-status", message, "err");
+    reportCheckout(origin, message, "err");
   }
 }
 
@@ -664,11 +808,11 @@ async function resumeCheckout() {
   sessionStorage.removeItem(CHECKOUT_KEY);
   let pending;
   try { pending = JSON.parse(raw); } catch { return; }
-  if (document.getElementById("invoice-count") && pending.invoices != null) {
+  if (pending.source !== "invoices" && document.getElementById("invoice-count") && pending.invoices != null) {
     document.getElementById("invoice-count").value = String(pending.invoices);
     renderQuotes();
   }
-  await startCheckout(pending.plan, pending.invoices);
+  await startCheckout(pending.plan, pending.invoices, pending.source || "pricing");
 }
 
 function renderSession() {
@@ -777,23 +921,13 @@ function bindInvoices() {
         auth: false,
         json: {
           files: SAMPLES.map((sample) => sample.file),
-          output: state.output,
+          output: "json",
           samples: true,
         },
       });
-      if (data.blob) {
-        state.blobs = state.blobs || {};
-        state.blobs[state.output] = data.blob;
-        setStatus("order-status", "The file is ready. The table is the sample.", "ok");
-      }
-      const invoices = normalizeInvoices(data);
-      if (invoices) {
-        state.invoices = invoices;
-        state.sampleMode = true;
-        state.selection = { id: invoices[0].id, field: "total" };
-        renderResults();
-      }
-      setStatus("order-status", "Sample finished.", "ok");
+      const applied = applyExtraction(data, { sampleMode: true, fallbackFormat: state.output });
+      if (!applied.ok) throw new Error("The sample didn't return invoice rows.");
+      setStatus("order-status", applied.rows ? "Sample finished." : "These five invoices are the free sample.", "ok");
     } catch (error) {
       showSample();
       setStatus("order-status", error.unreachable || error.status === 404
@@ -829,7 +963,7 @@ function bindInvoices() {
   });
   document.getElementById("review-order").addEventListener("click", () => {
     if (!state.uploads.length) return;
-    startCheckout("payg", state.uploads.length);
+    startCheckout("payg", state.uploads.length, "invoices");
   });
   const tabs = [
     ["tab-try", "panel-try"],
@@ -872,20 +1006,12 @@ async function extractUploads(files) {
   setStatus("order-status", "Reading the invoices…", "");
   const form = new FormData();
   files.forEach((file) => form.append("file", file, file.name));
-  form.append("output", state.output);
+  form.append("output", "json");
   try {
     const data = await api("/v1/invoices/extract", { method: "POST", form });
-    const invoices = normalizeInvoices(data);
-    if (!invoices) throw new Error("The extractor didn't return invoice rows.");
-    state.invoices = invoices;
-    state.sampleMode = false;
-    state.selection = { id: invoices[0].id, field: "total" };
-    if (data.blob) {
-      state.blobs = state.blobs || {};
-      state.blobs[state.output] = data.blob;
-    }
-    renderResults();
-    setStatus("order-status", "Ready to review.", "ok");
+    const applied = applyExtraction(data, { sampleMode: false, fallbackFormat: "xlsx" });
+    if (!applied.ok) throw new Error("The extractor didn't return invoice rows.");
+    setStatus("order-status", applied.rows ? "Ready to review." : "Spreadsheet ready. Download it below.", "ok");
   } catch (error) {
     setStatus("order-status", error.unreachable ? unreachableCopy("Upload") : error.message, "err");
   }
@@ -893,8 +1019,37 @@ async function extractUploads(files) {
 
 async function downloadCurrent() {
   const filename = `invoices.${state.output}`;
-  if (state.blobs && state.blobs[state.output]) {
-    saveBlob(state.blobs[state.output], filename);
+  const cached = blobForDataset(state.blobs, state.datasetId, state.output);
+  if (cached) {
+    saveBlob(cached, filename);
+    return;
+  }
+  if (!state.invoices.length && state.downloadUrl) {
+    try {
+      saveBlob(await fetchNamedDownload(state.downloadUrl), filename);
+      return;
+    } catch (error) {
+      setStatus("order-status", error.message, "err");
+      return;
+    }
+  }
+  if (!state.invoices.length && state.jobId && apiHostAllowed()) {
+    try {
+      const data = await api(`/v1/invoices/jobs/${encodeURIComponent(state.jobId)}?output=${encodeURIComponent(state.output)}`);
+      if (data?.blob) {
+        state.blobs = {
+          datasetId: state.datasetId,
+          files: { ...(state.blobs?.datasetId === state.datasetId ? state.blobs.files : {}), [state.output]: data.blob },
+        };
+        saveBlob(data.blob, filename);
+        return;
+      }
+    } catch {
+      // The job file isn't available. Fall through when the rows can be exported.
+    }
+  }
+  if (!state.invoices.length) {
+    setStatus("order-status", "There's no spreadsheet to download yet.", "err");
     return;
   }
   if (state.output === "csv") {
@@ -902,10 +1057,25 @@ async function downloadCurrent() {
     return;
   }
   if (state.output === "json") {
-    saveBlob(new Blob([JSON.stringify({ invoices: state.invoices }, null, 2)], { type: "application/json" }), filename);
+    saveBlob(new Blob([JSON.stringify({ invoices: state.invoices, job_id: state.jobId }, null, 2)], { type: "application/json" }), filename);
     return;
   }
   saveBlob(await xlsxFromInvoices(state.invoices), filename);
+}
+
+async function fetchNamedDownload(url) {
+  const target = new URL(url, API_BASE);
+  if (!target.searchParams.has("output")) target.searchParams.set("output", state.output);
+  const headers = { Accept: "*/*" };
+  if (token()) headers.Authorization = `Bearer ${token()}`;
+  let response;
+  try {
+    response = await fetch(target, { headers });
+  } catch {
+    throw new Error("The download didn't start.");
+  }
+  if (!response.ok) throw new Error("The download didn't start.");
+  return response.blob();
 }
 
 function saveBlob(blob, filename) {
@@ -1165,7 +1335,7 @@ function bindPricing() {
     });
   });
   document.querySelectorAll(".plan [data-plan]").forEach((button) => {
-    button.addEventListener("click", () => startCheckout(button.dataset.plan));
+    button.addEventListener("click", () => startCheckout(button.dataset.plan, undefined, "pricing"));
   });
 }
 
@@ -1315,7 +1485,7 @@ function bindAuth() {
   });
 }
 
-function boot() {
+async function boot() {
   bindNav();
   bindInvoices();
   bindDevelopers();
@@ -1328,7 +1498,8 @@ function boot() {
   renderPlayground();
   renderQuotes();
   renderSession();
-  refreshMe();
+  await refreshMe();
+  if (token() && sessionStorage.getItem(CHECKOUT_KEY)) await resumeCheckout();
   loadSamples();
 }
 

@@ -405,7 +405,8 @@ input:focus, textarea:focus, select:focus {
 .results th { font-size: 0.78rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
 .results tbody tr { cursor: pointer; }
 .results td.is-selected { box-shadow: inset 0 0 0 2px var(--green); background: var(--mint-2); font-weight: 700; }
-.table-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+.table-scroll { overflow-x: auto; max-width: 100%; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+.try-grid > *, .dev-layout > * { min-width: 0; }
 .order { padding: 16px; display: grid; gap: 8px; }
 .order .sum { font-size: 2rem; font-weight: 700; letter-spacing: -0.03em; }
 .flags { margin: 10px 0 0; padding-left: 1.1rem; color: var(--amber-ink); }
