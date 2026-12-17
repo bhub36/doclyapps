@@ -2,63 +2,661 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Docly Apps</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Docly Apps — Invoices to Excel</title>
+<meta name="description" content="Turn PDF and scanned invoices into a spreadsheet you can check. $0.25 per invoice, or plans from $59 a month. The five-invoice sample is free.">
+<link rel="canonical" href="https://doclyapps.com/">
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<meta name="theme-color" content="#f7f8f5">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css.css">
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
 </head>
 <body>
-<div class="blob" aria-hidden="true"></div>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
   <div class="wrap">
-    <header>
-      <a class="brand" href="home.html">
-        <img src="mark.svg" width="28" height="28" alt="">
-        <span class="wordmark">Docly Apps</span>
-      </a>
-      <nav aria-label="Primary">
-        <a href="about.html">About</a>
-        <a href="home.html#products" aria-current="page">Products</a>
-        <a href="contact.html">Contact</a>
-      </nav>
-    </header>
+    <a class="brand" href="#home">
+      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M6 2.75h8.1L19.25 8v12.25A1.75 1.75 0 0 1 17.5 22h-11.5A1.75 1.75 0 0 1 4.25 20.25v-15.75A1.75 1.75 0 0 1 6 2.75z" fill="none" stroke="currentColor" stroke-width="1.6"/>
+        <path d="M14 3v5.1h5.1" fill="none" stroke="currentColor" stroke-width="1.6"/>
+        <path d="M8 12.2h8M8 15.5h8M8 18.8h5.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+      </svg>
+      Docly Apps
+    </a>
+    <label class="menu-btn" for="nav-toggle" id="menu-btn">Menu</label>
+    <input class="nav-toggle" type="checkbox" id="nav-toggle" aria-controls="nav-links">
+    <nav class="nav-links" id="nav-links" aria-label="Primary">
+      <a href="#invoices">Invoices</a>
+      <a href="#developers">Developers</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#consulting">Consulting</a>
+      <a class="nav-signin" id="nav-signin" href="#signin">Sign in</a>
+    </nav>
+  </div>
+</header>
 
-    <section class="hero">
-      <h1>Software for the job <em>you already have.</em><span class="dot" aria-hidden="true"></span></h1>
-      <div class="lead">
-        <p>I’ve spent 20+ years making software people actually have to use. Including AI that has to work in production, not in a demo. Docly Apps is me. One person. Two products, each for a different job, each on its own site.</p>
-        <p>If I mashed them into one homepage, you’d get a pitch. You’d also get the wrong product.</p>
+<main id="main">
+  <section class="view" id="home" aria-labelledby="home-title">
+    <div class="wrap">
+      <div class="hero">
+        <div>
+          <p class="eyebrow">Invoices to Excel</p>
+          <h1 id="home-title">Turn invoices into a spreadsheet you can check</h1>
+          <p class="lede">Send a batch of PDF or scanned invoices. You get one row per invoice, with each value linked to the place on the page it came from. Anything we can't read clearly is marked “Needs review”.</p>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="#invoices">Try 5 sample invoices free</a>
+            <a class="btn btn-text" href="#pricing">See pricing</a>
+          </div>
+          <ul class="facts">
+            <li>$0.25 per invoice, or plans from $59 a month</li>
+            <li>XLSX or CSV</li>
+            <li>No account needed for the sample</li>
+          </ul>
+        </div>
+        <div class="preview-card">
+          <div class="preview-head">
+            <h2>From invoice to spreadsheet</h2>
+            <span class="pill">Sample</span>
+          </div>
+          <div class="invoice-paper">
+            <div class="inv-top">
+              <div>
+                <div class="inv-vendor">Harbor Supply Co.</div>
+                <div class="inv-addr">118 Pier Road, Charleston, SC</div>
+              </div>
+              <div class="inv-kicker">INVOICE</div>
+            </div>
+            <div class="inv-meta">
+              <div><span>Invoice no.</span><span>INV-1042</span></div>
+              <div><span>Date</span><span>2026-11-03</span></div>
+              <div><span>PO number</span><span class="po-missing" aria-label="PO number needs review">–</span></div>
+            </div>
+            <table class="lines">
+              <thead><tr><th>Item</th><th class="num">Qty</th><th class="num">Amount</th></tr></thead>
+              <tbody>
+                <tr><td>Nitrile gloves, case of 1,000</td><td class="num">4</td><td class="num">$154.00</td></tr>
+                <tr><td>Shop towels, 200 ct</td><td class="num">6</td><td class="num">$131.70</td></tr>
+              </tbody>
+            </table>
+            <p class="more-lines">+ 2 more lines</p>
+            <div class="inv-total"><span>Total due</span><span class="total-hit">$842.16</span></div>
+          </div>
+          <div class="sheet-wrap">
+            <div class="sheet-bar"><span>invoices.xlsx</span><span>Sheet1</span></div>
+            <table class="sheet">
+              <thead>
+                <tr class="cols"><th></th><th>A</th><th>B</th><th>C</th><th>D</th></tr>
+                <tr><th class="rowhead">1</th><th>Vendor</th><th>Invoice #</th><th>PO</th><th class="num">Total</th></tr>
+              </thead>
+              <tbody>
+                <tr><th class="rowhead">2</th><td>Harbor Supply Co.</td><td>INV-1042</td><td class="needs">Needs review</td><td class="num hit">842.16</td></tr>
+                <tr><th class="rowhead">3</th><td>Delmar Electric Supply</td><td>DES-2210</td><td>PO-7781</td><td class="num">635.69</td></tr>
+                <tr><th class="rowhead">4</th><td>Northgate Fasteners</td><td>88417</td><td>PO-7790</td><td class="num">176.69</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="caption">Selected: Total for INV-1042, highlighted on the invoice and in the sheet.</p>
+          <a class="btn btn-ghost" href="#invoices">Try this example</a>
+        </div>
       </div>
-    </section>
-    <ul class="products" id="products">
-        <li class="product">
-          <h2><a href="https://ollexio.com" rel="noopener">Ollexio</a></h2>
-          <p class="desc">TikTok Shop creators.</p>
-          <p class="domain"><a href="https://ollexio.com" rel="noopener">ollexio.com</a></p>
-          <a class="still" href="https://ollexio.com" rel="noopener"><img src="products/ollexio-390.png" alt="Ollexio"></a>
-        </li>
-        <li class="product">
-          <h2><a href="https://docly-app.com" rel="noopener">Docly</a></h2>
-          <p class="desc">Grounded team AI.</p>
-          <p class="domain"><a href="https://docly-app.com" rel="noopener">docly-app.com</a></p>
-          <a class="still" href="https://docly-app.com" rel="noopener"><img src="products/docly-390.png" alt="Docly"></a>
-        </li>
-    </ul>
-    <p class="close">This site is the company. Not a storefront. Go to the product you actually need.</p>
 
-    <footer>
-      <div class="foot-links">
+      <section class="section" aria-labelledby="how-title">
+        <h2 id="how-title">How it works</h2>
+        <div class="how">
+          <p class="how-intro">Instead of retyping every invoice into a spreadsheet every month, this does the typing. You still check the results.</p>
+          <div class="how-card card">
+            <ol class="steps">
+              <li>Gather the month’s PDFs and scans.</li>
+              <li>We read each invoice into the sheet.</li>
+              <li>Chase missing PO numbers.</li>
+              <li>Spot-check totals at month end.</li>
+            </ol>
+            <ol class="steps">
+              <li>Keep the source next to the number.</li>
+              <li>Every value is linked to its page.</li>
+              <li>Review only the cells marked “Needs review”.</li>
+              <li>Import the file into your accounting system.</li>
+            </ol>
+          </div>
+        </div>
+        <div class="price-strip card">
+          <div>
+            <strong>$0.25 per invoice, or a monthly plan</strong>
+            <p>400 invoices a month: $100 pay as you go, $79 on Starter, $249 on Pro. The 5-invoice sample is free.</p>
+          </div>
+          <a class="btn btn-ghost" href="#pricing">Compare options</a>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="other-title">
+        <h2 id="other-title">Other document work</h2>
+        <div class="cards-2">
+          <article class="service card">
+            <div class="card-head">
+              <h3>SOP to training</h3>
+              <span class="pill pill-muted">Coming soon</span>
+            </div>
+            <p>Turn a written procedure into a short course with quiz questions, packaged for your learning system.</p>
+            <form id="waitlist-form" novalidate>
+              <label>
+                <span class="lbl">Email for the waitlist</span>
+                <input id="waitlist-email" name="email" type="email" autocomplete="email" required placeholder="you@company.com">
+              </label>
+              <p class="hint">One email when it launches. Nothing else.</p>
+              <button class="btn btn-ghost" type="submit">Join the waitlist</button>
+              <p class="form-status" id="waitlist-status" role="status"></p>
+            </form>
+          </article>
+          <article class="service card">
+            <div class="card-head">
+              <h3>Docly</h3>
+              <span class="pill pill-muted">Our product</span>
+            </div>
+            <p>Answers for your team from your own manuals and SOPs.</p>
+            <p>If you want staff to ask questions and get answers that cite your own documents, that’s Docly, our separate product.</p>
+            <a class="btn btn-ghost" href="https://docly-app.com" target="_blank" rel="noopener noreferrer">Go to docly-app.com →</a>
+          </article>
+        </div>
+      </section>
+
+      <section class="section else" aria-labelledby="else-title">
+        <div>
+          <h2 id="else-title">Something else?</h2>
+          <p>If the invoice service doesn’t match the work, tell us what you want automated. We’ll reply with questions and, if we can help, a fixed price before anything starts.</p>
+          <a class="btn btn-ghost" href="#consulting">Describe the workflow</a>
+        </div>
+        <div class="else-card">
+          <p class="eyebrow">Developers</p>
+          <h3>The same extraction, from your code</h3>
+          <p>A REST endpoint or an MCP tool. Same data and the same price. The playground runs on the sample invoices.</p>
+          <a class="btn btn-text" href="#developers">Open the playground</a>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <section class="view" id="invoices" aria-labelledby="invoices-title">
+    <div class="wrap">
+      <header class="page-head">
+        <h1 id="invoices-title">Invoices</h1>
+        <p>Run five sample invoices on this page. No account. Sign in to upload a PDF, PNG, or JPG of your own.</p>
+      </header>
+      <div class="tabs" role="tablist" aria-label="Invoices">
+        <button type="button" role="tab" id="tab-try" aria-controls="panel-try" aria-selected="true">Try it</button>
+        <button type="button" role="tab" id="tab-api" aria-controls="panel-api" aria-selected="false">API</button>
+      </div>
+
+      <div class="tab-panel" id="panel-try" role="tabpanel" aria-labelledby="tab-try">
+        <form id="upload-form">
+          <label class="dropzone" id="upload-zone">
+            <span class="lbl" id="upload-title">Your invoices</span>
+            <span class="hint" id="upload-hint">Sign in to upload PDF, PNG, or JPG files. The sample below does not need an account.</span>
+            <span class="btn btn-ghost" id="upload-cta">Sign in to upload</span>
+            <input id="upload-input" class="file-input" type="file" accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg" multiple disabled>
+          </label>
+          <ul class="file-list" id="file-list"></ul>
+        </form>
+        <div class="try-grid">
+          <div>
+            <div class="toolbar">
+              <div>
+                <span class="lbl" id="output-label">Output</span>
+                <div class="seg" role="group" aria-labelledby="output-label">
+                  <button type="button" data-output="xlsx" aria-pressed="true">xlsx</button>
+                  <button type="button" data-output="csv" aria-pressed="false">csv</button>
+                  <button type="button" data-output="json" aria-pressed="false">json</button>
+                </div>
+              </div>
+              <button class="btn btn-ghost" type="button" id="run-sample">Run 5 sample invoices</button>
+            </div>
+            <div class="table-scroll">
+              <table class="results" id="results">
+                <thead>
+                  <tr>
+                    <th>#</th><th>Vendor</th><th>Invoice #</th><th>Date</th><th>PO</th><th class="num">Total</th>
+                  </tr>
+                </thead>
+                <tbody id="results-body"></tbody>
+              </table>
+            </div>
+            <p class="caption" id="selected-caption"></p>
+            <ul class="flags" id="flag-list"></ul>
+            <div class="row-actions" style="margin-top:12px">
+              <button class="btn btn-ghost" type="button" id="download-btn">Download XLSX</button>
+              <button class="btn btn-text" type="button" id="back-to-sample" hidden>Back to the sample</button>
+            </div>
+          </div>
+          <aside class="order card">
+            <div class="lbl">Total</div>
+            <div class="sum" id="order-total">$0</div>
+            <p class="hint" id="order-note">The five-invoice sample is free.</p>
+            <button class="btn btn-primary" type="button" id="review-order" hidden>Review order</button>
+            <p class="form-status" id="order-status" role="status"></p>
+          </aside>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="panel-api" role="tabpanel" aria-labelledby="tab-api" hidden>
+        <div class="card" style="padding:20px">
+          <p><span class="method">POST</span> <code>https://api.doclyapps.com/v1/invoices/extract</code></p>
+          <p class="lede" style="margin-top:10px">Send a fixture id or a file. Ask for <code>xlsx</code>, <code>csv</code>, or <code>json</code>. Test keys only accept the five sample fixtures and are free. The full playground, including MCP, is on Developers.</p>
+          <pre class="sheet-wrap" style="padding:14px;white-space:pre-wrap;font-family:var(--mono);font-size:.85rem">curl -X POST https://api.doclyapps.com/v1/invoices/extract \
+  -H "Authorization: Bearer da_test_51HxSAMPLE" \
+  -H "Content-Type: application/json" \
+  -d '{"file":"fixture:harbor-inv-1042.pdf","output":"xlsx"}'</pre>
+          <a class="btn btn-primary" href="#developers" style="margin-top:14px">Open the playground</a>
+        </div>
+      </div>
+
+      <div class="split">
+        <div>
+          <h2>What you get</h2>
+          <ul>
+            <li>One row per invoice: vendor, invoice number, date, PO number and total</li>
+            <li>Line items on a second sheet</li>
+            <li>A link from each value to the place on the page it came from</li>
+            <li>Fields we couldn't read clearly marked “Needs review” instead of guessed</li>
+          </ul>
+        </div>
+        <div>
+          <h2>Limits</h2>
+          <ul>
+            <li>Handwritten invoices are read, but always marked for review</li>
+            <li>Up to 40 pages per invoice and 20 MB per file</li>
+            <li>Amounts in other currencies are kept as written, not converted</li>
+          </ul>
+        </div>
+      </div>
+
+      <section class="section" aria-labelledby="files-title">
+        <h2 id="files-title">How your files are handled</h2>
+        <div class="cards-3">
+          <article class="handle">
+            <h3>What we keep</h3>
+            <p>The invoices you upload, the spreadsheet we make from them, and a job record: date, page count and amount charged.</p>
+          </article>
+          <article class="handle">
+            <h3>For how long</h3>
+            <p>Uploaded invoices are deleted 30 days after the job finishes. Results stay in your workspace until you delete them. Billing records are kept as long as the law requires.</p>
+          </article>
+          <article class="handle">
+            <h3>Deleting them</h3>
+            <p>Delete a job in My workspace to remove its files and results straight away. To delete everything, including your account, email <a href="mailto:support@doclyapps.com">support@doclyapps.com</a>.</p>
+          </article>
+        </div>
+        <p class="fine" style="margin-top:14px">Only you and people you invite to your workspace can see your jobs. We use your files to run your job and for nothing else.</p>
+      </section>
+
+      <section class="section" aria-labelledby="faq-title">
+        <h2 id="faq-title">Questions</h2>
+        <div class="faq">
+          <details class="faq-item">
+            <summary>Which files can I send?</summary>
+            <p>PDF, PNG, or JPG, including phone photos and scans. Up to 40 pages per invoice and 20 MB per file. One invoice per file is the easy case. A file with several invoices still runs; we mark a value we’re unsure of.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Will every value be right?</summary>
+            <p>It depends on the documents. Clean, typed PDFs are usually read correctly. Faded scans, phone photos and handwriting are harder.</p>
+            <p>We don't promise every value is right. That's why each value links to the spot on the page it came from, and anything we're unsure of is marked “Needs review”. Check the flagged cells, and spot-check totals before you pay vendors.</p>
+          </details>
+          <details class="faq-item">
+            <summary>What does “Needs review” mean?</summary>
+            <p>We couldn't find that field on the invoice, or we found it but aren't confident in what we read. We mark the cell instead of guessing.</p>
+            <p>You can type the right value or accept a blank. Flagged cells don't block your download.</p>
+          </details>
+          <details class="faq-item">
+            <summary>How long does it take?</summary>
+            <p>We show an estimated finish time before you pay. Small batches usually finish in a few minutes; a few hundred invoices take longer. We email you when the results are ready.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Do I need an account to try it?</summary>
+            <p>No. The five sample invoices on this page work without an account. You need one to send your own invoices.</p>
+          </details>
+          <details class="faq-item">
+            <summary>How do the monthly plans work?</summary>
+            <p>Starter includes 300 invoices a month and Pro 1,500. Unused invoices don't carry over. Extra invoices are charged at the plan's per-invoice rate at the end of the month. You can cancel any time, and the plan runs to the end of the month you've paid for.</p>
+          </details>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <section class="view" id="developers" aria-labelledby="dev-title">
+    <div class="wrap">
+      <header class="page-head">
+        <h1 id="dev-title">Developers <span class="pill">Beta</span></h1>
+        <p>Extract invoices from your own code, as a REST endpoint or an MCP tool. Same data and price as the website. Endpoints may change during the beta. No account needed to try a request below.</p>
+      </header>
+      <div class="dev-layout">
+        <nav class="side-nav" aria-label="Developer reference">
+          <div>
+            <p class="side-label">Endpoint</p>
+            <button type="button" data-scroll="dev-extract" aria-current="true">Extract an invoice</button>
+          </div>
+          <div>
+            <p class="side-label">Reference</p>
+            <button type="button" data-scroll="dev-keys">Keys and permissions</button>
+            <button type="button" data-scroll="dev-limits">Limits and spend cap</button>
+            <button type="button" data-scroll="dev-errors">Errors</button>
+          </div>
+        </nav>
+        <div>
+          <div id="dev-extract">
+            <h2>Extract an invoice</h2>
+            <div class="endpoint">
+              <div class="proto" role="group" aria-label="Protocol">
+                <button type="button" id="proto-rest" aria-pressed="true">REST</button>
+                <button type="button" id="proto-mcp" aria-pressed="false">MCP</button>
+              </div>
+            </div>
+            <p class="endpoint"><span class="method">POST</span> <code id="endpoint-code">/v1/invoices/extract</code> <span class="pill">Beta</span></p>
+            <p class="hint" id="mcp-meta" hidden>Server name <code>docly-apps</code> · tool <code>invoices_extract</code> · <code>https://api.doclyapps.com/mcp</code></p>
+            <div class="field">
+              <span class="lbl">Key</span>
+              <div class="seg" role="group" aria-label="Key">
+                <button type="button" id="key-test" aria-pressed="true">Test key</button>
+                <button type="button" id="key-live" aria-pressed="false">Live key</button>
+              </div>
+              <p class="hint" id="key-hint">Test keys only accept the sample fixtures and are free.</p>
+            </div>
+            <div class="field">
+              <label for="sample-select"><span class="lbl">Sample invoice</span></label>
+              <select id="sample-select"></select>
+            </div>
+            <div class="field">
+              <span class="lbl" id="dev-output-label">Output</span>
+              <div class="seg" role="group" aria-labelledby="dev-output-label">
+                <button type="button" data-dev-output="xlsx" aria-pressed="true">xlsx</button>
+                <button type="button" data-dev-output="csv" aria-pressed="false">csv</button>
+                <button type="button" data-dev-output="json" aria-pressed="false">json</button>
+              </div>
+            </div>
+            <label class="check">
+              <input type="checkbox" id="omit-file">
+              <span>Leave out the file to see a validation error</span>
+            </label>
+            <div class="price-box">
+              <div>
+                <div class="lbl">Price</div>
+                <div class="lbl">This request</div>
+              </div>
+              <div style="text-align:right">
+                <strong>$0.25 per invoice, or from your plan</strong>
+                <div id="this-request">Free with a test key</div>
+              </div>
+            </div>
+            <button class="btn btn-primary btn-block" type="button" id="run-request">Run request</button>
+            <p class="fine" id="run-status" role="status" style="margin-top:8px"></p>
+          </div>
+          <div class="ref">
+            <section id="dev-keys">
+              <h2>Keys and permissions</h2>
+              <table class="data">
+                <thead><tr><th>Prefix</th><th>What it does</th></tr></thead>
+                <tbody>
+                  <tr><td><code>da_test_</code></td><td>Sample fixtures only. Free. 100 requests a day.</td></tr>
+                  <tr><td><code>da_live_</code></td><td>Your own invoices, billed at $0.25 or from your plan.</td></tr>
+                </tbody>
+              </table>
+              <table class="data" style="margin-top:12px">
+                <thead><tr><th>Scope</th><th>Allows</th></tr></thead>
+                <tbody>
+                  <tr><td><code>invoices:write</code></td><td>Extract invoices.</td></tr>
+                  <tr><td><code>usage:read</code></td><td>Read usage for the workspace.</td></tr>
+                </tbody>
+              </table>
+            </section>
+            <section id="dev-limits">
+              <h2>Limits and spend cap</h2>
+              <table class="data">
+                <thead><tr><th>Limit</th><th>Value</th></tr></thead>
+                <tbody>
+                  <tr><td>Requests</td><td>60 per minute</td></tr>
+                  <tr><td>File size</td><td>20 MB per file</td></tr>
+                  <tr><td>Pages</td><td>40 per invoice</td></tr>
+                  <tr><td>Test keys</td><td>100 requests per day</td></tr>
+                </tbody>
+              </table>
+            </section>
+            <section id="dev-errors">
+              <h2>Errors</h2>
+              <table class="data">
+                <thead><tr><th>Code</th><th>Meaning</th></tr></thead>
+                <tbody>
+                  <tr><td>401</td><td>The API key is missing or not valid.</td></tr>
+                  <tr><td>402</td><td>Payment is required before a live key can run this request.</td></tr>
+                  <tr><td>422</td><td>The file is missing, too big, or not a PDF, PNG, or JPG.</td></tr>
+                  <tr><td>429</td><td>Too many requests. Test keys also stop at 100 a day.</td></tr>
+                  <tr><td>503</td><td>The extractor is unavailable. Try the request again.</td></tr>
+                </tbody>
+              </table>
+            </section>
+          </div>
+        </div>
+        <aside class="code-card" aria-live="polite">
+          <header>
+            <span id="request-label">Request · REST</span>
+            <button type="button" class="copy" id="copy-request">Copy</button>
+          </header>
+          <pre id="request-body"></pre>
+          <div class="response">
+            <header><span>Response</span></header>
+            <pre id="response-body">Run the request to see the response.</pre>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="pricing" aria-labelledby="pricing-title">
+    <div class="wrap">
+      <header class="page-head">
+        <h1 id="pricing-title">Pricing</h1>
+        <p>Pay per invoice, or choose a monthly plan if you process invoices every month. The five-invoice sample is always free.</p>
+      </header>
+      <p class="form-status" id="pricing-status" role="status"></p>
+      <div class="calc card">
+        <h2>Price calculator</h2>
+        <label for="invoice-count"><span class="lbl">Invoices a month</span></label>
+        <div class="stepper">
+          <button class="icon-btn" type="button" id="count-dec" aria-label="Fewer invoices">–</button>
+          <input id="invoice-count" type="number" min="0" max="100000" step="1" value="400" inputmode="numeric">
+          <button class="icon-btn" type="button" id="count-inc" aria-label="More invoices">+</button>
+          <div class="presets" role="group" aria-label="Presets">
+            <button type="button" data-n="100">100</button>
+            <button type="button" data-n="400" aria-pressed="true">400</button>
+            <button type="button" data-n="1000">1,000</button>
+            <button type="button" data-n="2000">2,000</button>
+          </div>
+        </div>
+        <table class="quote" id="quote-table">
+          <thead>
+            <tr>
+              <th>Option</th>
+              <th id="quote-for">For 400 invoices</th>
+              <th class="num">Total</th>
+              <th><span class="sr">Choose</span></th>
+            </tr>
+          </thead>
+          <tbody id="quote-body"></tbody>
+        </table>
+        <p class="fine">Monthly plans: unused invoices don't carry over, and invoices over the allowance are charged at month end.</p>
+      </div>
+      <div class="cards-3" style="margin-top:16px">
+        <article class="plan">
+          <h3>Pay as you go</h3>
+          <p><strong>$0.25</strong> per invoice</p>
+          <p>For occasional batches. Pay per invoice, once, when the batch finishes.</p>
+          <button class="btn btn-ghost" type="button" data-plan="payg" style="margin-top:14px">Choose</button>
+        </article>
+        <article class="plan">
+          <h3>Starter</h3>
+          <p><strong>$59</strong> per month</p>
+          <p>For a steady monthly volume of a few hundred. 300 invoices included, then $0.20.</p>
+          <button class="btn btn-ghost" type="button" data-plan="starter" style="margin-top:14px">Choose</button>
+        </article>
+        <article class="plan">
+          <h3>Pro</h3>
+          <p><strong>$249</strong> per month</p>
+          <p>For teams processing more than a thousand. 1,500 invoices included, then $0.15.</p>
+          <button class="btn btn-ghost" type="button" data-plan="pro" style="margin-top:14px">Choose</button>
+        </article>
+      </div>
+      <p class="over">More than 5,000 invoices a month? <a href="#consulting">Contact us</a></p>
+    </div>
+  </section>
+
+  <section class="view" id="consulting" aria-labelledby="consult-title">
+    <div class="wrap">
+      <header class="page-head">
+        <h1 id="consult-title">Have a workflow that doesn't fit?</h1>
+        <p>If our invoice service doesn't match your work, tell us about it. We'll reply with questions and, if we can help, a fixed price before anything starts.</p>
+      </header>
+      <div class="consult">
+        <form class="card" id="consult-form" novalidate>
+          <h2>Your inquiry</h2>
+          <label>
+            <span class="lbl">What would you like to automate?</span>
+            <textarea id="consult-task" name="message" required></textarea>
+          </label>
+          <label class="check">
+            <input type="checkbox" id="consult-assessment" name="workflow_assessment">
+            <span>I'm interested in the $499 workflow assessment</span>
+          </label>
+          <div class="two">
+            <label>
+              <span class="lbl">Name</span>
+              <span class="hint">Optional</span>
+              <input id="consult-name" name="name" type="text" autocomplete="name">
+            </label>
+            <label>
+              <span class="lbl">Company</span>
+              <span class="hint">Optional</span>
+              <input id="consult-company" name="company" type="text" autocomplete="organization">
+            </label>
+          </div>
+          <label>
+            <span class="lbl">Email</span>
+            <span class="hint">So we can reply</span>
+            <input id="consult-email" name="email" type="email" autocomplete="email" required>
+          </label>
+          <div class="row-actions">
+            <button class="btn btn-primary" type="submit">Review inquiry</button>
+            <button class="btn btn-text" type="button" id="consult-clear">Clear</button>
+          </div>
+          <p class="form-status" id="consult-status" role="status"></p>
+        </form>
+        <aside>
+          <div class="offer card">
+            <p class="eyebrow">Fixed-price offer</p>
+            <h2>Workflow assessment</h2>
+            <p class="price">$499</p>
+            <p>A two-hour call about one document workflow, followed by a written report: where the time goes, what could be automated, what that would cost, and what we'd leave as it is.</p>
+          </div>
+          <div style="padding:8px 4px 0">
+            <h3 style="margin-top:16px">What happens next</h3>
+            <ol class="next">
+              <li>You describe the workflow.</li>
+              <li>We reply with questions and a fixed price.</li>
+              <li>Work starts only after you approve the scope.</li>
+            </ol>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="signin" aria-labelledby="signin-title">
+    <div class="wrap">
+      <div class="auth-card card" id="auth-forms">
+        <h1 id="signin-title">Sign in</h1>
+        <p class="hint" id="auth-intro">Use the email and password for your Docly Apps account.</p>
+        <p class="form-status" id="auth-status" role="status"></p>
+        <form id="signin-form" novalidate>
+          <label>
+            <span class="lbl">Email</span>
+            <input id="signin-email" name="email" type="email" autocomplete="username" required>
+          </label>
+          <label>
+            <span class="lbl">Password</span>
+            <input id="signin-password" name="password" type="password" autocomplete="current-password" required>
+          </label>
+          <button class="btn btn-primary" type="submit">Sign in</button>
+          <button class="btn btn-text" type="button" id="show-signup">Create an account</button>
+        </form>
+        <form id="signup-form" novalidate hidden>
+          <label>
+            <span class="lbl">Name</span>
+            <span class="hint">Optional</span>
+            <input id="signup-name" name="name" type="text" autocomplete="name">
+          </label>
+          <label>
+            <span class="lbl">Email</span>
+            <input id="signup-email" name="email" type="email" autocomplete="username" required>
+          </label>
+          <label>
+            <span class="lbl">Password</span>
+            <span class="hint">At least 8 characters</span>
+            <input id="signup-password" name="password" type="password" autocomplete="new-password" minlength="8" required>
+          </label>
+          <button class="btn btn-primary" type="submit">Create account</button>
+          <button class="btn btn-text" type="button" id="show-signin">Already have an account? Sign in</button>
+        </form>
+      </div>
+      <div class="auth-card card" id="auth-account" hidden>
+        <h1>Your account</h1>
+        <p id="account-email"></p>
+        <button class="btn btn-primary" type="button" id="create-key">Create a live key</button>
+        <div id="key-reveal" hidden>
+          <p class="hint">Copy this key now. We won't show it again after you leave this page, and a live key is billed.</p>
+          <input id="key-value" type="text" readonly>
+          <button class="btn btn-ghost" type="button" id="copy-key">Copy key</button>
+        </div>
+        <p class="form-status" id="account-status" role="status"></p>
+        <button class="btn btn-text" type="button" id="sign-out">Sign out</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap foot">
+    <div>
+      <a class="brand" href="#home">
+        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 2.75h8.1L19.25 8v12.25A1.75 1.75 0 0 1 17.5 22h-11.5A1.75 1.75 0 0 1 4.25 20.25v-15.75A1.75 1.75 0 0 1 6 2.75z" fill="none" stroke="currentColor" stroke-width="1.6"/>
+          <path d="M14 3v5.1h5.1" fill="none" stroke="currentColor" stroke-width="1.6"/>
+          <path d="M8 12.2h8M8 15.5h8M8 18.8h5.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+        Docly Apps
+      </a>
+      <p class="fine">Docly Apps, LLC</p>
+      <p class="fine"><a href="mailto:support@doclyapps.com">support@doclyapps.com</a></p>
+      <div class="legal">
         <a href="privacy.html">Privacy</a>
         <a href="terms.html">Terms</a>
-        <a href="contact.html">Contact</a>
       </div>
-      <div class="foot-meta">
-        <a href="mailto:hello@doclyapps.com">hello@doclyapps.com</a>
-        <span class="dot">·</span>
-        <span>© 2026 Docly Apps, LLC</span>
-      </div>
-    </footer>
+    </div>
+    <div>
+      <h2>Docly Apps</h2>
+      <ul>
+        <li><a href="#invoices">Invoices to Excel</a></li>
+        <li><a href="#pricing">Pricing</a></li>
+        <li><a href="#developers">Developers</a></li>
+        <li><a href="#consulting">Consulting</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Our products</h2>
+      <ul>
+        <li class="product-link"><a href="https://docly-app.com" target="_blank" rel="noopener noreferrer">Docly ↗</a><small>Answers for your team from your own manuals and SOPs.</small></li>
+        <li class="product-link"><a href="https://ollexio.com" target="_blank" rel="noopener noreferrer">Ollexio ↗</a><small>Tools for TikTok Shop creators.</small></li>
+      </ul>
+    </div>
   </div>
+</footer>
+<script type="module" src="site.js"></script>
 </body>
 </html>
