@@ -40,7 +40,7 @@ export const SAMPLES = [
       { item: "Nitrile gloves, case of 1,000", qty: 4, amount: 154 },
       { item: "Shop towels, 200 ct", qty: 6, amount: 131.7 },
       { item: "Latex-free bandages, case", qty: 8, amount: 248 },
-      { item: "Trash liners, 100 ct", qty: 11, amount: 308.46 },
+      { item: "Trash liners, 100 ct", qty: 6, amount: 308.46 },
     ],
   },
   {
@@ -54,7 +54,7 @@ export const SAMPLES = [
     flags: [],
     lines: [
       { item: "12/2 NM-B, 250 ft", qty: 6, amount: 412.5 },
-      { item: "LED wrap fixture", qty: 9, amount: 223.19 },
+      { item: "LED wrap fixture", qty: 11, amount: 223.19 },
     ],
   },
   {
@@ -110,6 +110,7 @@ const state = {
   protocol: "rest",
   keyMode: "test",
   devOutput: "xlsx",
+  playgroundFile: null,
   devSample: SAMPLES[0].id,
   omitFile: false,
   datasetId: 1,
@@ -143,6 +144,17 @@ export function moneyExact(amount) {
 
 function cents(amount) {
   return Math.round(Number(amount) * 100);
+}
+
+// One pay-as-you-go checkout covers 1 to 10,000 invoices, the same limit the API enforces.
+export const PAYG_MAX_INVOICES = 10000;
+
+export function paygCheckoutProblem(invoices) {
+  if (invoices < 1) return "Enter how many invoices you want to buy.";
+  if (invoices > PAYG_MAX_INVOICES) {
+    return `Pay as you go covers up to ${PAYG_MAX_INVOICES.toLocaleString("en-US")} invoices per purchase. Buy in smaller batches, or choose Pro for a monthly plan.`;
+  }
+  return "";
 }
 
 export function normalizeCount(value) {
@@ -630,6 +642,33 @@ export function buildPlaygroundRequest({ protocol, keyMode, output, omitFile, sa
   return { text, path: "/v1/invoices/extract", json: payload, key, args };
 }
 
+const FILE_LABELS = { xlsx: "Excel workbook (.xlsx)", csv: "CSV file (.csv)" };
+
+function formatBytes(size) {
+  if (size < 1024) return `${size} bytes`;
+  return `${(size / 1024).toFixed(1)} KB`;
+}
+
+function clearPlaygroundFile() {
+  state.playgroundFile = null;
+  const button = document.getElementById("download-response");
+  if (button) button.hidden = true;
+}
+
+async function showPlaygroundFile(data, sample) {
+  const format = formatFromType(data.contentType) || state.devOutput;
+  const filename = `${sample.id}.${format}`;
+  state.playgroundFile = { blob: data.blob, filename };
+  const lines = [`200 OK · ${FILE_LABELS[format] || data.contentType} · ${formatBytes(data.blob.size)}`];
+  if (format === "csv") {
+    lines.push("", await data.blob.text());
+  } else {
+    lines.push("", `The API returned ${filename}. Download it to open in Excel.`);
+  }
+  document.getElementById("response-body").textContent = lines.join("\n");
+  document.getElementById("download-response").hidden = false;
+}
+
 function renderPlayground() {
   const sample = selectedSample();
   const request = buildPlaygroundRequest({
@@ -719,9 +758,11 @@ async function runPlayground() {
   });
   button.disabled = true;
   status.textContent = "Running…";
+  clearPlaygroundFile();
   try {
     const data = await api(request.path, { method: "POST", json: request.json, apiKey: request.key, auth: false });
-    responseNode.textContent = JSON.stringify(data, null, 2);
+    if (data?.blob) await showPlaygroundFile(data, sample);
+    else responseNode.textContent = JSON.stringify(data, null, 2);
     status.textContent = `Answered by ${API_BASE}.`;
   } catch (error) {
     if (error.unreachable || error.status === 404 || error.status === 405) {
@@ -783,6 +824,11 @@ async function startCheckout(plan, invoicesOverride, source) {
   const invoices = invoicesOverride == null
     ? normalizeCount(document.getElementById("invoice-count")?.value || "0")
     : normalizeCount(invoicesOverride);
+  const problem = plan === "payg" ? paygCheckoutProblem(invoices) : "";
+  if (problem) {
+    reportCheckout(origin, problem, "err");
+    return;
+  }
   if (!token()) {
     sessionStorage.setItem(CHECKOUT_KEY, JSON.stringify({ plan, invoices, source: origin }));
     setStatus("auth-status", "Sign in to continue. We'll send you to checkout after that.", "ok");
@@ -1296,6 +1342,9 @@ function bindDevelopers() {
     renderPlayground();
   });
   document.getElementById("run-request").addEventListener("click", runPlayground);
+  document.getElementById("download-response").addEventListener("click", () => {
+    if (state.playgroundFile) saveBlob(state.playgroundFile.blob, state.playgroundFile.filename);
+  });
   document.getElementById("copy-request").addEventListener("click", async () => {
     const text = document.getElementById("request-body").textContent;
     try {
